@@ -1,0 +1,9 @@
+services:
+  kilnfire:
+    build: .
+    ports:
+      - "12615:12640"
+    volumes:
+      - ./data:/data
+    environment:
+      KILNFIRE_DB: /data/kilnfire.db

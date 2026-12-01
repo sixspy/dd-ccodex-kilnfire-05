@@ -1,0 +1,136 @@
+{
+  "kilns": [
+    {
+      "code": "K-甲龙窑",
+      "name": "甲号气窑",
+      "max_temp_c": 1320,
+      "status": "idle"
+    },
+    {
+      "code": "K-乙梭式",
+      "name": "乙号梭式窑",
+      "max_temp_c": 1280,
+      "status": "idle"
+    },
+    {
+      "code": "K-丙电窑",
+      "name": "丙号实验电窑",
+      "max_temp_c": 1250,
+      "status": "maintenance"
+    }
+  ],
+  "carts": [
+    {
+      "code": "C-01",
+      "shelf_tiers": 6,
+      "status": "idle"
+    },
+    {
+      "code": "C-02",
+      "shelf_tiers": 8,
+      "status": "idle"
+    },
+    {
+      "code": "C-03",
+      "shelf_tiers": 5,
+      "status": "idle"
+    }
+  ],
+  "glazes": [
+    {
+      "batch_no": "G-青瓷-2401",
+      "formula": "长石46/高岭28/石英18/草木灰8",
+      "status": "open"
+    },
+    {
+      "batch_no": "G-影青-2402",
+      "formula": "长石42/高岭30/石英20/釉果8",
+      "status": "open"
+    },
+    {
+      "batch_no": "G-天目-2312",
+      "formula": "铁红系天目",
+      "status": "closed",
+      "note": "已用尽"
+    }
+  ],
+  "bays": [
+    {
+      "bay_code": "W-A1",
+      "capacity": 500,
+      "used": 40
+    },
+    {
+      "bay_code": "W-A2",
+      "capacity": 500,
+      "used": 0
+    },
+    {
+      "bay_code": "W-B1",
+      "capacity": 800,
+      "used": 120
+    }
+  ],
+  "firings": [
+    {
+      "kiln_id": 1,
+      "cart_id": 1,
+      "glaze_batch_id": 1,
+      "run_no": "F-2024-1101",
+      "state": "sealed",
+      "sealed": true,
+      "sealed_at": "2024-11-01T18:00:00+00:00",
+      "target_peak_c": 1260,
+      "created_at": "2024-11-01T08:00:00+00:00",
+      "note": "已封存样例窑次"
+    },
+    {
+      "kiln_id": 2,
+      "cart_id": 2,
+      "glaze_batch_id": 2,
+      "run_no": "F-2024-1108",
+      "state": "draft",
+      "sealed": false,
+      "sealed_at": null,
+      "target_peak_c": 1240,
+      "created_at": "2024-11-08T07:30:00+00:00",
+      "note": "未封存草稿窑次"
+    }
+  ],
+  "curve_points": [
+    {
+      "firing_id": 1,
+      "minute_offset": 0,
+      "temp_c": 25,
+      "source": "manual"
+    },
+    {
+      "firing_id": 1,
+      "minute_offset": 120,
+      "temp_c": 600,
+      "source": "manual"
+    },
+    {
+      "firing_id": 1,
+      "minute_offset": 360,
+      "temp_c": 1260,
+      "source": "thermo_stub"
+    },
+    {
+      "firing_id": 1,
+      "minute_offset": 480,
+      "temp_c": 900,
+      "source": "manual"
+    }
+  ],
+  "seals": [
+    {
+      "firing_id": 1,
+      "seal_token": "seed-seal-f1101",
+      "point_count": 4,
+      "peak_c": 1260,
+        "sealed_by": "chief",
+      "sealed_at": "2024-11-01T18:00:00+00:00"
+    }
+  ]
+}
