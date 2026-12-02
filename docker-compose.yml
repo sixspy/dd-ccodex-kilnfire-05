@@ -1,3 +1,5 @@
+name: kilnfire-05
+
 services:
   kilnfire:
     build: .
@@ -7,3 +9,14 @@ services:
       - ./data:/data
     environment:
       KILNFIRE_DB: /data/kilnfire.db
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:12640/api/health')",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12

@@ -1,0 +1,48 @@
+{
+  "case_id": "kilnfire-05",
+  "fixture_name": "检选未对齐却正式入仓",
+  "title": "检选版本与已封存窑次代次错位，货位仓却落正式入仓行",
+  "description": "事故夹具：检选批次行的对齐标志为假绿(aligned_seal=1)，但检选版本未挂封存代次双外键(aligned_seal_id 缺失或指向另一窑次)；旧写口只认标志位，仍向 warehouse_puts 写入 formal 入仓行并累加货位 used。修复后：对齐校验与正式入仓同事务，双外键不齐则货位零写入。",
+  "mutex_key": "检选入仓互斥",
+  "sealed_firing": {
+    "seed_firing_id": 1,
+    "run_no": "F-2024-1101",
+    "seal_id": 1,
+    "note": "种子已封存窑次，curve_seals 代次 id=1"
+  },
+  "alt_sealed_firing": {
+    "firing_id": 3,
+    "kiln_id": 2,
+    "cart_id": 3,
+    "run_no": "F-KF05-ALT-GEN",
+    "seal_id": 2,
+    "note": "另一封存代次，用于显式错位核对"
+  },
+  "bay": {
+    "bay_code": "W-A2",
+    "capacity": 500,
+    "seed_used": 0
+  },
+  "accident_lot": {
+    "grade": "优等",
+    "qty": 12,
+    "aligned_seal_flag": 1,
+    "aligned_seal_id": null,
+    "operator": "kf_f05_fixture",
+    "note": "kilnfire-05 事故夹具：标志假绿，检选版本缺封存代次双外键"
+  },
+  "legacy_formal_put": {
+    "qty": 5,
+    "note": "事故已落库的正式入仓行（库卷残留，seal_id 缺失）"
+  },
+  "entry_attempt": {
+    "qty": 5
+  },
+  "expected_after_fix": {
+    "unaligned_entry_status": 409,
+    "new_formal_put_rows": 0,
+    "bay_used_delta": 0,
+    "mutex_loser_trace": "contention_traces.result=lost",
+    "dual_fk_on_success": "warehouse_puts(inspect_lot_id, seal_id) 双外键与 inspect_lots.aligned_seal_id 同代次"
+  }
+}

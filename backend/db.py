@@ -1,6 +1,13 @@
 """SQLite helpers for kilnfire.
 
 Schema init, row helpers, and audit insert live here.
+
+kilnfire-05 落表裁定（甲路径，单一正式写口）：
+- ``inspect_lots.aligned_seal_id``：检选版本所对齐的封存代次（curve_seals.id）；
+- ``warehouse_puts.seal_id``：正式入仓行携带的封存代次外键，与
+  ``inspect_lot_id``（检选版本）构成双外键；
+- 双外键不齐或代次错位时，货位写口在同一事务内拒绝，warehouse_puts 零行、
+  warehouse_slots.used 零增（核对逻辑见 backend/warehouse_svc.py）。
 """
 from __future__ import annotations
 
@@ -22,10 +29,29 @@ def db_path() -> Path:
 def connect() -> sqlite3.Connection:
     path = db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path), check_same_thread=False)
+    conn = sqlite3.connect(str(path), check_same_thread=False, timeout=15.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
+    # 并发争用下写锁等待而非立即 database is locked（kilnfire-05 并发段）
+    conn.execute("PRAGMA busy_timeout=10000")
     return conn
+
+
+def _migrate_columns(c: sqlite3.Connection) -> None:
+    """对既有库幂等补列（CREATE TABLE IF NOT EXISTS 不会改已存在的表）。"""
+    wanted: dict[str, list[tuple[str, str]]] = {
+        "inspect_lots": [
+            ("aligned_seal_id", "INTEGER REFERENCES curve_seals(id)"),
+        ],
+        "warehouse_puts": [
+            ("seal_id", "INTEGER REFERENCES curve_seals(id)"),
+        ],
+    }
+    for table, columns in wanted.items():
+        existing = {row[1] for row in c.execute(f"PRAGMA table_info({table})")}
+        for name, decl in columns:
+            if name not in existing:
+                c.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
 
 
 def init_schema(conn: sqlite3.Connection | None = None) -> None:
@@ -97,6 +123,7 @@ def init_schema(conn: sqlite3.Connection | None = None) -> None:
           grade TEXT NOT NULL,
           qty INTEGER NOT NULL,
           aligned_seal INTEGER NOT NULL DEFAULT 0,
+          aligned_seal_id INTEGER REFERENCES curve_seals(id),
           created_at TEXT NOT NULL,
           operator TEXT NOT NULL,
           note TEXT DEFAULT ''
@@ -110,6 +137,7 @@ def init_schema(conn: sqlite3.Connection | None = None) -> None:
         CREATE TABLE IF NOT EXISTS warehouse_puts (
           id INTEGER PRIMARY KEY,
           inspect_lot_id INTEGER NOT NULL REFERENCES inspect_lots(id),
+          seal_id INTEGER REFERENCES curve_seals(id),
           bay_code TEXT NOT NULL,
           qty INTEGER NOT NULL,
           created_at TEXT NOT NULL
@@ -163,6 +191,7 @@ def init_schema(conn: sqlite3.Connection | None = None) -> None:
         );
         """
     )
+    _migrate_columns(c)
     c.commit()
     if own:
         c.close()
